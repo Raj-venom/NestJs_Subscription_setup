@@ -1,7 +1,7 @@
 import { Body, Controller, HttpCode, HttpStatus, Post, Res } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
-import { LoginDto } from './dto/login.dto';
+import { LoginDto, LogoutDto } from './dto/login.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -33,6 +33,18 @@ export class AuthController {
             accessToken,
             refreshToken,
         }
+    }
+
+    @Post("logout")
+    @HttpCode(HttpStatus.OK)
+    async logout(@Body('userId') logoutDto: LogoutDto, @Res({ passthrough: true }) res: any) {
+        await this.authService.logout(logoutDto.userId);
+
+        res.clearCookie('refreshToken');
+        res.clearCookie('accessToken');
+        return {
+            message: 'Logout successful',
+        };
     }
 
 }

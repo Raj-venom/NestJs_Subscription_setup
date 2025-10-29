@@ -12,20 +12,28 @@ export class UserService {
         });
     }
 
+    async getUserById(id: number) {
+        return await this.prisma.user.findUnique({
+            where: { id },
+        });
+    }
+
     async createUser(registerDto: RegisterDto) {
         return await this.prisma.user.create({ data: registerDto });
     }
 
     async updateRefreshToken(userId: number, refreshToken: string) {
         await this.prisma.user.update({
-            where: {
-                id: userId
-            },
-            data:{
-                refreshToken: refreshToken
-            }
-        })
+            where: { id: userId },
+            data: { refreshToken },
+        });
+    }
 
+    async removeRefreshToken(userId: number) {
+        await this.prisma.user.update({
+            where: { id: userId },
+            data: { refreshToken: null },
+        });
     }
 
 }

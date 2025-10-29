@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, Injectable, InternalServerErrorException, UnauthorizedException } from '@nestjs/common';
 import { RegisterDto } from './dto/register.dto';
 import { UserService } from 'src/user/user.service';
 import { hashPassword, comparePasswords } from 'src/utils/hashPassword';
@@ -43,7 +43,7 @@ export class AuthService {
 
         const accessToken = await this.generateAcessToken({ userId: newUser.id, email: newUser.email });
         const refreshToken = await this.generateRefreshToken({ userId: newUser.id });
-        
+
         // remove password before returning user object
         delete (newUser as any).password;
 
@@ -78,8 +78,15 @@ export class AuthService {
 
     }
 
-    async logout() {
-        // 
+    async logout(userId: number) {
+
+        const user = await this.userService.removeRefreshToken(userId);
+
+        if (user === null || user === undefined) {
+            throw new InternalServerErrorException('Failed to logout user');
+        }
+        return;
+
     }
 
 
