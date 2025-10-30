@@ -16,6 +16,6 @@ import { JwtModule } from '@nestjs/jwt';
 
   ],
   providers: [AuthService, UserService, PrismaService],
-  controllers: [AuthController]
+  controllers: [AuthController],
 })
 export class AuthModule { }
