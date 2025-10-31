@@ -18,6 +18,10 @@ model User {
   refreshToken String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  notes     Note[]
+  subscriptions Subscription[]
+  paymentTransactions PaymentTransaction[]
 }
 
 
@@ -30,4 +34,88 @@ model Note {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+}
+
+model Plan {
+  id       Int      @id @default(autoincrement())
+  key      String   @unique // e.g., "free", "pro", "premium"
+  name     String
+  price    Float
+  currency String @default("NPR")
+  maxNotes Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  features  PlanFeature[]
+  subscriptions Subscription[]
+  paymentTransactions PaymentTransaction[]
+
+}
+
+model Feature {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique // e.g., "priority-support", "custom-themes"
+  name      String
+  description String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  plans     PlanFeature[]
+}
+
+model PlanFeature {
+  id        Int      @id @default(autoincrement())
+  planId     Int
+  featureId  Int
+  plan       Plan     @relation(fields: [planId], references: [id])
+  feature    Feature  @relation(fields: [featureId], references: [id])
+
+@@unique([planId, featureId]) // Ensure a feature is not duplicated in the same plan
+}
+
+model Subscription {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  planId     Int
+  startDate  DateTime @default(now())
+  endDate    DateTime?
+  status     SubscriptionStatus @default(pending)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user       User     @relation(fields: [userId], references: [id])
+  plan       Plan     @relation(fields: [planId], references: [id])
+}
+
+model PaymentTransaction {
+  id             Int      @id @default(autoincrement())
+  userId         Int
+  planId         Int
+  provider       String   // e.g., "esewa", "khalti"
+  providerTxnId String   // Transaction ID from the payment provider
+  amount         Float
+  currency       String   @default("NPR")
+  status         PaymentStatus @default(pending)
+  attemptData  Json?   // Store raw response data 
+  idempotencyKey String   @unique // To prevent duplicate transactions
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user           User     @relation(fields: [userId], references: [id])
+  plan           Plan     @relation(fields: [planId], references: [id])
+}
+
+enum SubscriptionStatus {
+  pending
+  active
+  expired
+  cancelled
+  failed
+}
+
+enum PaymentStatus {
+  pending
+  completed
+  failed
+  refunded
 }

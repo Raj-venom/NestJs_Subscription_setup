@@ -5,9 +5,11 @@ import { UserModule } from './user/user.module';
 import { ConfigModule } from '@nestjs/config';
 import { AuthModule } from './auth/auth.module';
 import { NoteModule } from './note/note.module';
+import { PlanModule } from './plan/plan.module';
+import { FeatureModule } from './feature/feature.module';
 
 @Module({
-  imports: [ConfigModule.forRoot(), UserModule, AuthModule, NoteModule],
+  imports: [ConfigModule.forRoot(), UserModule, AuthModule, NoteModule, FeatureModule, PlanModule],
   controllers: [AppController],
   providers: [AppService],
 })

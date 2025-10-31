@@ -56,25 +56,28 @@ export class AuthService {
     }
 
     async login(loginDto: LoginDto) {
+        try {
+            const user = await this.userService.getUserByEmail(loginDto.email);
 
-        const user = await this.userService.getUserByEmail(loginDto.email);
+            if (!user) {
+                throw new UnauthorizedException('Invalid email or password');
+            }
 
-        if (!user) {
-            throw new UnauthorizedException('Invalid email or password');
+            const isPasswordValid = await comparePasswords(loginDto.password, user.password);
+
+            if (!isPasswordValid) {
+                throw new UnauthorizedException('Invalid email or password');
+            }
+
+            const accessToken = await this.generateAcessToken({ userId: user.id, email: user.email });
+            const refreshToken = await this.generateRefreshToken({ userId: user.id });
+            return { accessToken, refreshToken };
+        } catch (error) {
+            if (error instanceof UnauthorizedException) {
+                throw new UnauthorizedException('Invalid email or password');
+            }
+            throw new InternalServerErrorException('An error occurred during login');
         }
-
-        const isPasswordValid = await comparePasswords(loginDto.password, user.password);
-
-        if (!isPasswordValid) {
-            throw new UnauthorizedException('Invalid email or password');
-        }
-
-        const accessToken = await this.generateAcessToken({ userId: user.id, email: user.email });
-        const refreshToken = await this.generateRefreshToken({ userId: user.id });
-
-
-
-        return { accessToken, refreshToken };
 
     }
 
