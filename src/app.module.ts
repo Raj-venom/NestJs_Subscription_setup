@@ -7,9 +7,10 @@ import { AuthModule } from './auth/auth.module';
 import { NoteModule } from './note/note.module';
 import { PlanModule } from './plan/plan.module';
 import { FeatureModule } from './feature/feature.module';
+import { SubscriptionModule } from './subscription/subscription.module';
 
 @Module({
-  imports: [ConfigModule.forRoot(), UserModule, AuthModule, NoteModule, FeatureModule, PlanModule],
+  imports: [ConfigModule.forRoot(), UserModule, AuthModule, NoteModule, FeatureModule, PlanModule, SubscriptionModule],
   controllers: [AppController],
   providers: [AppService],
 })
