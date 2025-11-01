@@ -5,6 +5,9 @@ import { UpdateFeatureDto } from './dto/update-feature.dto';
 import { API_VERSION_1 } from 'src/utils/constant';
 
 @Controller(`${API_VERSION_1}/features`)
+
+// Normaly this controller will be protected and only accessible by admin users.
+
 export class FeatureController {
   constructor(private readonly featureService: FeatureService) {}
 

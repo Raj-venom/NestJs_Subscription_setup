@@ -6,6 +6,10 @@ import { API_VERSION_1 } from 'src/utils/constant';
 
 @Controller(`${API_VERSION_1}/plans`)
 export class PlanController {
+
+  // Normaly this controller will be protected and only accessible by admin users.
+  // TODO: Implement role-based access control
+
   constructor(private readonly planService: PlanService) { }
 
   @Post()

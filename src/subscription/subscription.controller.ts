@@ -8,6 +8,9 @@ import { User } from '@prisma/client';
 
 @Controller(`${API_VERSION_1}/subscription`)
 export class SubscriptionController {
+
+  //TODO: Add payment gateway integration for subscription payments.
+
   constructor(private readonly subscriptionService: SubscriptionService) { }
 
   @Post()
