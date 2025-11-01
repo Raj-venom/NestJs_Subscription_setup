@@ -33,6 +33,13 @@ export class SubscriptionController {
     return this.subscriptionService.findAll();
   }
 
+  @Get('active')
+  @UseGuards(AuthGuard)
+  findOneActiveSubscription(@Request() req: { user: User }) {
+    const userId = req.user.id;
+    return this.subscriptionService.findActiveSubscriptionWithPlan(userId);
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.subscriptionService.findOne(+id);
@@ -47,4 +54,7 @@ export class SubscriptionController {
   remove(@Param('id') id: string) {
     return this.subscriptionService.remove(+id);
   }
+
+
+
 }

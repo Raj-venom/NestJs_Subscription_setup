@@ -1,7 +1,8 @@
-import { ForbiddenException, Injectable, InternalServerErrorException } from '@nestjs/common';
+import { ForbiddenException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { CreateSubscriptionDto } from './dto/create-subscription.dto';
 import { UpdateSubscriptionDto } from './dto/update-subscription.dto';
 import { PrismaService } from 'src/prisma.service';
+import { SubscriptionStatus } from '@prisma/client';
 
 @Injectable()
 export class SubscriptionService {
@@ -63,5 +64,51 @@ export class SubscriptionService {
       },
     });
     return activeSubscriptions.length > 0;
+  }
+
+  async findActiveSubscriptionWithPlan(userId: number) {
+    try {
+      const now = new Date();
+      const subscription = await this.prisma.subscription.findFirst({
+        where: {
+          userId,
+          status: SubscriptionStatus.active,
+          OR: [
+            { endDate: null },
+            { endDate: { gt: now } },
+          ],
+        },
+        include: {
+          plan: {
+            include: {
+              features: {
+                include: {
+                  feature: true,
+                },
+              },
+            },
+          },
+        },
+        
+        orderBy: {
+          createdAt: 'desc',
+        },
+      });
+
+      if (!subscription) {
+        throw new NotFoundException('No active subscription found for the user');
+      }
+
+      return subscription;
+
+    } catch (error: any) {
+
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+
+      throw new InternalServerErrorException('Failed to find active subscription');
+    }
+
   }
 }

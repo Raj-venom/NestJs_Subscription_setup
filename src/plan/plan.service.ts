@@ -54,7 +54,7 @@ export class PlanService {
       }
 
       throw new InternalServerErrorException('Failed to create plan');
-      
+
     }
   }
 
@@ -75,7 +75,7 @@ export class PlanService {
       return plans;
 
     } catch (error) {
-      
+
       if (error instanceof NotFoundException) {
         throw error;
       }
@@ -94,5 +94,22 @@ export class PlanService {
 
   remove(id: number) {
     return `This action removes a #${id} plan`;
+  }
+
+  async addFeatureToPlan(planId: number, featureId: number) {
+    try {
+      const planFeature = await this.prisma.planFeature.create({
+        data: {
+          planId,
+          featureId,
+        },
+      });
+
+      return planFeature;
+
+    } catch (error) {
+      throw new InternalServerErrorException('Failed to add feature to plan');
+    }
+
   }
 }

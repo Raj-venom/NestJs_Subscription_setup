@@ -6,7 +6,7 @@ import { API_VERSION_1 } from 'src/utils/constant';
 
 @Controller(`${API_VERSION_1}/plans`)
 export class PlanController {
-  constructor(private readonly planService: PlanService) {}
+  constructor(private readonly planService: PlanService) { }
 
   @Post()
   create(@Body() createPlanDto: CreatePlanDto) {
@@ -26,6 +26,11 @@ export class PlanController {
   @Patch(':id')
   update(@Param('id') id: string, @Body() updatePlanDto: UpdatePlanDto) {
     return this.planService.update(+id, updatePlanDto);
+  }
+
+  @Patch(':id/features')
+  addFeature(@Param('id') id: string, @Body('featureId') featureId: number) {
+    return this.planService.addFeatureToPlan(+id, featureId);
   }
 
   @Delete(':id')
