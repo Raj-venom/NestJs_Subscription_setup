@@ -63,19 +63,19 @@ export class SubscriptionService {
         status: 'active',
       },
     });
+    
     return activeSubscriptions.length > 0;
   }
 
   async findActiveSubscriptionWithPlan(userId: number) {
     try {
-      const now = new Date();
       const subscription = await this.prisma.subscription.findFirst({
         where: {
           userId,
           status: SubscriptionStatus.active,
           OR: [
             { endDate: null },
-            { endDate: { gt: now } },
+            { endDate: { gt: new Date() } },
           ],
         },
         include: {
@@ -95,9 +95,12 @@ export class SubscriptionService {
         },
       });
 
+      console.log("Subscription fetched:", subscription);
       if (!subscription) {
         throw new NotFoundException('No active subscription found for the user');
       }
+
+
 
       return subscription;
 

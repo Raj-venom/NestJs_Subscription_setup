@@ -15,8 +15,6 @@ export class NoteService {
 
   async create(createNoteDto: CreateNoteDto, userId: number) {
 
-    await this.ensureUserCanCreateNote(userId);
-
     const note = await this.prisma.note.create({
       data: {
         title: createNoteDto.title,
@@ -101,7 +99,7 @@ export class NoteService {
       throw new ForbiddenException('Not allowed!');
     }
 
-    await this.ensureUserHasFeature(userId, 'update');
+    // await this.ensureUserHasFeature(userId, 'update');
 
     const updatedNote = await this.prisma.note.update({
       where: {
@@ -130,7 +128,7 @@ export class NoteService {
       throw new ForbiddenException('Not allowed!');
     }
 
-    await this.ensureUserHasFeature(userId, 'delete');
+    // await this.ensureUserHasFeature(userId, 'delete');
 
     await this.prisma.note.delete({
       where: {

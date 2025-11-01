@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Logger } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
 import { FeatureService } from './feature.service';
 import { CreateFeatureDto } from './dto/create-feature.dto';
 import { UpdateFeatureDto } from './dto/update-feature.dto';
@@ -15,8 +15,6 @@ export class FeatureController {
 
   @Get()
   findAll() {
-    // Logger.log('Fetching all features');
-    console.log('Fetching all features');
     return this.featureService.findAll();
   }
 

@@ -11,14 +11,6 @@ export class SubscriptionController {
   constructor(private readonly subscriptionService: SubscriptionService) { }
 
   @Post()
-  /** 
-   * request body : {
-   *   "planId": 1,
-   *   "endDate": "2023-12-31",
-   *   "status": "active"
-   * }
-   */
-
   @UseGuards(AuthGuard)
   create(
     @Body() createSubscriptionDto: CreateSubscriptionDto,
